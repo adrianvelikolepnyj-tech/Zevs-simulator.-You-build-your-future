@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zevs — you build your future (Beta)</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#0ea5e9;--gold:#fbbf24;--green:#10b981;--red:#f87171;--purple:#8b5cf6}
+body.light{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#0f172a;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px;transition:background .3s}
+header{background:linear-gradient(135deg,#1e3a8a,#0ea5e9);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+header h1{font-size:18px;display:flex;align-items:center;gap:8px}
+.beta{background:var(--gold);color:#0f172a;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:bold;letter-spacing:1px}
+.slogan{font-size:11px;color:#cbd5e1;margin-top:2px}
+.stats{display:flex;gap:12px;font-size:12px;flex-wrap:wrap}
+.stat b{color:var(--gold);font-size:14px;display:block}
+.stat.neg b{color:var(--red)}
+nav{display:flex;gap:6px;padding:8px 12px;background:var(--card);overflow-x:auto;white-space:nowrap;scrollbar-width:none;border-bottom:1px solid var(--border)}
+nav::-webkit-scrollbar{display:none}
+nav button{background:var(--border);border:none;color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;flex-shrink:0}
+nav button.active{background:var(--accent);color:#fff}
+main{padding:14px;max-width:1100px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+h2{margin-bottom:12px;font-size:17px;color:var(--accent)}
+h3{font-size:14px;margin:14px 0 8px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.card .thumb{width:100%;height:110px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
+.card .thumb::after{content:'';position:absolute;bottom:22%;left:0;right:0;height:16%;background:var(--stripe,var(--gold));opacity:.85}
+.card .thumb span{position:relative;z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.card .body{padding:10px}
+.card h4{font-size:13px;margin-bottom:3px}
+.card p{font-size:11px;color:var(--muted);margin-bottom:6px}
+.price{color:var(--gold);font-weight:bold;font-size:13px}
+button.buy{width:100%;margin-top:6px;padding:7px;border:none;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;font-size:12px}
+button.buy:disabled{background:#475569;cursor:not-allowed}
+button.danger{background:var(--red)!important}button.green{background:var(--green)!important}button.lease{background:var(--purple)!important}button.gold{background:var(--gold)!important;color:#0f172a!important}
+.form-row{margin-bottom:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=color],select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px}
+input[type=color]{height:40px;cursor:pointer;padding:3px}
+.btn-primary{background:var(--green);color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.item-row{display:flex;gap:12px;background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px;border:1px solid var(--border);align-items:center;flex-wrap:wrap}
+.thumb-sm{width:110px;height:75px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;overflow:hidden;flex-shrink:0}
+.thumb-sm::after{content:'';position:absolute;bottom:22%;left:0;right:0;height:16%;background:var(--stripe,var(--gold));opacity:.85}
+.thumb-sm span{position:relative;z-index:2}
+.info{flex:1;min-width:150px}.info h4{font-size:13px;margin-bottom:2px}.info small{color:var(--muted);font-size:11px;display:block}
+.empty{color:var(--muted);font-style:italic;padding:12px 0;font-size:12px}
+.build-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.build-card{background:var(--card);border-radius:10px;padding:10px;border:1px solid var(--border);text-align:center}
+.build-card .icon{font-size:26px;margin-bottom:5px}
+.build-card h4{font-size:12px;margin-bottom:2px}
+.build-card .desc{font-size:10px;color:var(--muted);margin-bottom:5px;min-height:26px}
+.built-item{background:var(--card);padding:9px 11px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;border-left:3px solid var(--green);font-size:12px;flex-wrap:wrap;gap:6px}
+.income{color:#34d399;font-size:11px}
+.hint{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.warn{background:#422006;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:11px;color:#fcd34d;margin-bottom:12px;line-height:1.5}
+.donate-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;max-width:420px}
+.donate-btn{display:flex;justify-content:space-between;width:100%;padding:12px 14px;margin-bottom:8px;border:none;border-radius:10px;background:var(--border);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}
+.donate-btn .amt{color:var(--gold)}
+.tag{display:inline-block;background:var(--border);padding:1px 6px;border-radius:8px;font-size:10px;color:var(--text);margin-left:4px}
+.tag.lease{background:#4c1d95;color:#c4b5fd}
+.mission{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mission.done{border-left:3px solid var(--green)}
+.mission .m-title{font-size:13px;font-weight:600}
+.mission .m-desc{font-size:11px;color:var(--muted)}
+.mission .m-reward{color:var(--gold);font-size:12px;font-weight:600}
+.event{background:#3b0764;border-left:3px solid var(--purple);padding:10px 12px;border-radius:6px;font-size:12px;color:#e9d5ff;margin-bottom:10px}
+.theme-btn{background:var(--border);border:none;color:var(--text);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:20px;max-width:400px;width:100%;border:1px solid var(--border)}
+.modal h3{color:var(--accent);margin-bottom:10px;font-size:16px}
+.modal p{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:14px}
+.modal .actions{display:flex;gap:10px}.modal .actions button{flex:1}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-table th,.admin-table td{border:1px solid var(--border);padding:6px;text-align:left}
+.admin-table th{background:var(--border)}
+@media(max-width:480px){.thumb-sm{width:100%;height:100px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>✈️ Zevs <span class="beta">BETA</span></h1>
+    <div class="slogan">you build your future</div>
+  </div>
+  <div class="stats">
+    <div class="stat">Бюджет<b id="money">$0</b></div>
+    <div class="stat">Доход/ч<b id="income">$0</b></div>
+    <div class="stat">Расход/ч<b id="expense">$0</b></div>
+    <div class="stat" id="profitStat">Прибыль/ч<b id="profit">$0</b></div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-panel="company">🏢 Компании</button>
+  <button data-panel="planes">🛒 Самолёты</button>
+  <button data-panel="fleet">🛫 Флот</button>
+  <button data-panel="pilots">👨‍✈️ Пилоты</button>
+  <button data-panel="routes">🗺️ Маршруты</button>
+  <button data-panel="airport">🏗️ Аэропорт</button>
+  <button data-panel="waterpark">🌊 Аквапарк</button>
+  <button data-panel="hotels">🏨 Отели</button>
+  <button data-panel="food">🍔 Фастфуд</button>
+  <button data-panel="missions">🎯 Миссии</button>
+  <button data-panel="donate">💳 Донат</button>
+</nav>
+
+<main>
+<section class="panel active" id="company">
+  <h2>Авиакомпании</h2>
+  <p class="hint">Создавай сколько угодно авиакомпаний. Каждая — со своей ливреей.</p>
+  <div class="form-row"><label>Название новой компании</label><input type="text" id="airlineName" placeholder="SkyWings" maxlength="20"></div>
+  <div class="form-row"><label>Основной цвет</label><input type="color" id="liveryMain" value="#0ea5e9"></div>
+  <div class="form-row"><label>Цвет полосы</label><input type="color" id="liveryStripe" value="#fbbf24"></div>
+  <button class="btn-primary" id="createCompany">Создать компанию</button>
+  <div id="companyStatus" style="margin-top:16px"></div>
+  <h3>Мои компании</h3>
+  <div id="companiesList"></div>
+</section>
+
+<section class="panel" id="planes">
+  <h2>Магазин самолётов</h2>
+  <p class="hint">Купить — сразу твой. Лизинг — дешевле на входе, но платёж каждый час.</p>
+  <div class="grid" id="planesGrid"></div>
+</section>
+
+<section class="panel" id="fleet"><h2>Мой флот</h2><div id="fleetList"></div></section>
+<section class="panel" id="pilots"><h2>Пилоты</h2><p class="hint">Пилот нужен для маршрута. Зарплата списывается каждый час.</p><div class="build-row" id="pilotShop"></div><h3>Нанятые</h3><div id="pilotList"></div></section>
+<section class="panel" id="routes"><h2>Маршруты</h2><p class="hint">Назначь самолёт + пилота. Доход зависит от пилота, расстояния и мест.</p><div class="build-row" id="routeShop"></div><h3>Активные</h3><div id="routeList"></div></section>
+<section class="panel" id="airport"><h2>Аэропорт</h2><div class="build-row" id="airportBuild"></div><h3>Улучшения</h3><div id="airportUpgrades"></div><div class="built-list" id="airportBuilt"></div></section>
+<section class="panel" id="waterpark"><h2>Аквапарк</h2><div class="build-row" id="waterBuild"></div><div class="built-list" id="waterBuilt"></div></section>
+<section class="panel" id="hotels"><h2>Отели</h2><div class="build-row" id="hotelBuild"></div><div class="built-list" id="hotelBuilt"></div></section>
+<section class="panel" id="food"><h2>Фастфуд</h2><div class="build-row" id="foodBuild"></div><div class="built-list" id="foodBuilt"></div></section>
+
+<section class="panel" id="missions">
+  <h2>Миссии и события</h2>
+  <div id="eventBox"></div>
+  <h3>Активные миссии</h3>
+  <div id="missionsList"></div>
+  <h3>Выполненные</h3>
+  <div id="missionsDone"></div>
+</section>
+
+<section class="panel" id="donate">
+  <h2>Донат</h2>
+  <div class="warn">Курс: 100 $ = 10 ₽ (10 $ = 1 ₽). Оплата переводом на номер <b>8 926 091-68-41</b> (СБП/Сбер). После перевода введи ник и нажми «Я оплатил» — заявка уйдёт на проверку.</div>
+  <div class="donate-box">
+    <h3 style="color:var(--accent);margin-bottom:8px">Пакеты</h3>
+    <p class="hint" id="donateNote">Выбери пакет — покажем номер для перевода.</p>
+    <div id="donateButtons"></div>
+    <div class="form-row" style="margin-top:12px"><label>Твой ник / имя</label><input type="text" id="buyerNick" placeholder="Например: Adrian"></div>
+    <button class="btn-primary" id="claimDonate" style="width:100%">Я оплатил</button>
+    <p class="hint" id="donateStatus" style="margin-top:8px"></p>
+  </div>
+  <div style="margin-top:14px">
+    <button class="theme-btn" id="themeToggle">🌗 Сменить тему</button>
+    <button class="theme-btn" id="adminToggle" style="margin-left:8px">🔑 Админ</button>
+  </div>
+  <div id="adminPanel" style="display:none;margin-top:14px">
+    <h3>Админ-панель (заявки)</h3>
+    <div id="adminList"></div>
+  </div>
+</section>
+</main>
+
+<div class="modal-bg" id="tutorialBg"><div class="modal"><h3 id="tutTitle">Добро пожаловать!</h3><p id="tutText"></p><div class="actions"><button class="buy" id="tutSkip" style="background:#475569">Пропустить</button><button class="buy green" id="tutNext">Далее</button></div></div></div>
+
+<script>
+// ===== КОНФИГ ДОНАТА =====
+const DONATE_CONFIG = {
+  enabled: true,
+  phone: '8 926 091-68-41',
+  note: 'Переведи сумму на номер по СБП/Сберу, затем введи ник и нажми «Я оплатил».'
+};
+const RUB_PER_DOLLAR = 0.10;
+const DONATE_PACKS = [
+  { usd: 100,    rub: 10   },
+  { usd: 500,    rub: 50   },
+  { usd: 1000,   rub: 100  },
+  { usd: 5000,   rub: 500  },
+  { usd: 10000,  rub: 1000 },
+  { usd: 50000,  rub: 5000 },
+  { usd: 100000, rub: 10000}
+];
+const ADMIN_CODE = 'zevs_admin_2026';
+
+const DEFAULT_STATE = {
+  companies: [], activeCompany: 0,
+  money: 250000,
+  fleet: [], pilots: [], routes: [],
+  airport: [], waterpark: [], hotels: [], food: [],
+  airportLevels: { terminal: 0, runway: 0, tower: 0, hangar: 0 },
+  missions: [], missionsDone: [],
+  tutorialDone: false, playTime: 0,
+  events: [],
+  lightTheme: false,
+  donatePlaneBought: false,
+  donateRequests: []
+};
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+function save(){ try{ localStorage.setItem('zevs_v4', JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const s = localStorage.getItem('zevs_v4'); if(s) state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(s)); }catch(e){} }
+
+let audioCtx = null;
+function beep(f=600,d=0.08,t='sine',v=0.08){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+const sfx = { click:()=>beep(520,0.05,'square',0.05), buy:()=>{beep(660,0.08,'sine',0.07);setTimeout(()=>beep(880,0.1,'sine',0.07),80);}, coin:()=>beep(1200,0.04,'triangle',0.04), event:()=>{beep(440,0.1,'sawtooth',0.06);setTimeout(()=>beep(330,0.15,'sawtooth',0.06),100);} };
+
+const PLANES = [
+  {id:'cessna',name:'Cessna 208 Caravan',price:12000,lease:1200,leaseHourly:240,seats:12,fuel:60,emoji:'🛩️',desc:'Маленький, 12 мест'},
+  {id:'kingair',name:'King Air 350',price:18000,lease:1800,leaseHourly:360,seats:11,fuel:90,emoji:'🛩️',desc:'Бизнес-класс, 11 мест'},
+  {id:'e175',name:'Embraer E175',price:45000,lease:4500,leaseHourly:900,seats:88,fuel:220,emoji:'✈️',desc:'Региональный, 88 мест'},
+  {id:'crj900',name:'CRJ-900',price:52000,lease:5200,leaseHourly:1040,seats:90,fuel:240,emoji:'✈️',desc:'Региональный, 90 мест'},
+  {id:'b737',name:'Boeing 737-800',price:80000,lease:8000,leaseHourly:1600,seats:189,fuel:400,emoji:'✈️',desc:'189 мест'},
+  {id:'a320',name:'Airbus A320',price:85000,lease:8500,leaseHourly:1700,seats:180,fuel:380,emoji:'✈️',desc:'180 мест'},
+  {id:'b747',name:'Boeing 747-400',price:220000,lease:22000,leaseHourly:4400,seats:416,fuel:900,emoji:'🛫',desc:'416 мест'},
+  {id:'a350',name:'Airbus A350-900',price:260000,lease:26000,leaseHourly:5200,seats:314,fuel:700,emoji:'🛫',desc:'314 мест'},
+  {id:'b777',name:'Boeing 777-300ER',price:300000,lease:30000,leaseHourly:6000,seats:396,fuel:850,emoji:'🛫',desc:'396 мест'},
+  {id:'a380',name:'Airbus A380',price:350000,lease:35000,leaseHourly:7000,seats:555,fuel:1200,emoji:'🛬',desc:'Гигант, 555 мест'},
+  {id:'b787',name:'Boeing 787 Dreamliner',price:240000,lease:24000,leaseHourly:4800,seats:290,fuel:650,emoji:'🛫',desc:'290 мест'},
+  {id:'a321',name:'Airbus A321neo',price:110000,lease:11000,leaseHourly:2200,seats:220,fuel:420,emoji:'✈️',desc:'220 мест'},
+  {id:'ssj100',name:'Sukhoi Superjet 100',price:60000,lease:6000,leaseHourly:1200,seats:98,fuel:280,emoji:'✈️',desc:'98 мест'},
+  {id:'zevsx',name:'Zevs-X Elite',price:0,rubPrice:1000,income:100000,seats:999,fuel:0,emoji:'🛸',desc:'Донатный. 100 000 $/ч',donate:true}
+];
+
+const PILOT_LEVELS = [
+  {id:'p1',name:'Стажёр',icon:'🧑‍✈️',salary:150,skill:0.8,price:0,desc:'Дёшево'},
+  {id:'p2',name:'Опытный',icon:'👨‍✈️',salary:300,skill:1.0,price:5000,desc:'Стандарт'},
+  {id:'p3',name:'Ветеран',icon:'🎖️',salary:600,skill:1.3,price:15000,desc:'+30% доход'},
+  {id:'p4',name:'Капитан',icon:'👑',salary:1200,skill:1.6,price:40000,desc:'+60% доход'}
+];
+
+const ROUTES = [
+  {id:'r1',name:'Москва — СПб',icon:'🇷🇺',dist:1,price:5000,base:900,desc:'Короткий'},
+  {id:'r2',name:'Москва — Сочи',icon:'🏖️',dist:2,price:10000,base:1600,desc:'Курорт'},
+  {id:'r3',name:'Москва — Стамбул',icon:'🇹🇷',dist:3,price:18000,base:2400,desc:'Международный'},
+  {id:'r4',name:'Москва — Дубай',icon:'🇦🇪',dist:4,price:30000,base:3200,desc:'Ближний Восток'},
+  {id:'r5',name:'Москва — Нью-Йорк',icon:'🇺🇸',dist:6,price:60000,base:5200,desc:'Трансатлантика'},
+  {id:'r6',name:'Москва — Токио',icon:'🇯🇵',dist:6,price:70000,base:5800,desc:'Дальний Восток'},
+  {id:'r7',name:'Москва — Париж',icon:'🇫🇷',dist:4,price:40000,base:3800,desc:'Европа'},
+  {id:'r8',name:'Москва — Лондон',icon:'🇬🇧',dist:4,price:45000,base:4200,desc:'Европа'},
+  {id:'r9',name:'Москва — Пекин',icon:'🇨🇳',dist:6,price:65000,base:5400,desc:'Азия'},
+  {id:'r10',name:'Москва — Анталья',icon:'🇹🇷',dist:3,price:22000,base:2800,desc:'Курорт'},
+  {id:'r11',name:'Москва — Каир',icon:'🇪🇬',dist:4,price:35000,base:3400,desc:'Африка'},
+  {id:'r12',name:'Москва — Рио',icon:'🇧🇷',dist:8,price:90000,base:7000,desc:'Южная Америка'}
+];
+
+const AIRPORT_ITEMS = [
+  {id:'terminal1',name:'Терминал',icon:'🏢',price:40000,income:1500,desc:'Пассажирский'},
+  {id:'runway',name:'ВПП',icon:'🛣️',price:60000,income:2000,desc:'Взлётная полоса'},
+  {id:'taxiway',name:'Рулёжка',icon:'➰',price:25000,income:800,desc:'Связь ВПП'},
+  {id:'tower',name:'Вышка',icon:'🗼',price:35000,income:1200,desc:'Диспетчерская'},
+  {id:'hangar',name:'Ангар',icon:'🏚️',price:30000,income:900,desc:'Обслуживание'}
+];
+const AIRPORT_UPGRADES = [
+  {id:'terminal',name:'Улучшение терминала',max:5,basePrice:30000,perLevelIncome:800},
+  {id:'runway',name:'Улучшение ВПП',max:5,basePrice:40000,perLevelIncome:1000},
+  {id:'tower',name:'Улучшение вышки',max:5,basePrice:25000,perLevelIncome:600},
+  {id:'hangar',name:'Улучшение ангара',max:5,basePrice:20000,perLevelIncome:500}
+];
+const WATER_ITEMS = [
+  {id:'slide',name:'Горка',icon:'🎢',price:20000,income:700,desc:'Экстрим'},
+  {id:'pool',name:'Бассейн',icon:'🏊',price:15000,income:500,desc:'Большой'},
+  {id:'lounger',name:'Лежаки',icon:'🛋️',price:5000,income:200,desc:'Отдых'},
+  {id:'wave',name:'Волновой',icon:'🌊',price:35000,income:1100,desc:'Волны'}
+];
+const HOTEL_ITEMS = [
+  {id:'h3',name:'Отель 3★',icon:'🏨',price:30000,income:1000,desc:'Базовый'},
+  {id:'h4',name:'Отель 4★',icon:'🏩',price:55000,income:1800,desc:'Комфорт'},
+  {id:'h5',name:'Отель 5★',icon:'🏰',price:90000,income:3000,desc:'Люкс'}
+];
+const FOOD_ITEMS = [
+  {id:'burger',name:'Бургерная',icon:'🍔',price:12000,income:450,desc:'Бургеры'},
+  {id:'pizza',name:'Пиццерия',icon:'🍕',price:14000,income:520,desc:'Пицца'},
+  {id:'coffee',name:'Кофейня',icon:'☕',price:9000,income:350,desc:'Кофе'},
+  {id:'chicken',name:'Куриная',icon:'🍗',price:13000,income:480,desc:'Курица'}
+];
+
+const FUEL_RATE = 0.4;
+const EVENT_POOL = [
+  {t:'Рост цен на топливо',d:'Топливо подорожало на 20% на 2 минуты.',type:'fuel',mult:1.2,dur:120},
+  {t:'Задержка рейсов',d:'Доход маршрутов снижен на 15% на 2 минуты.',type:'income',mult:0.85,dur:120},
+  {t:'Туристический бум',d:'Доход маршрутов +25% на 2 минуты!',type:'income',mult:1.25,dur:120},
+  {t:'Скидка на самолёты',d:'Все самолёты дешевле на 10% на 2 минуты.',type:'planePrice',mult:0.9,dur:120},
+  {t:'Проверка безопасности',d:'Штраф $500.',type:'money',delta:-500,dur:0}
+];
+
+const $ = s => document.querySelector(s);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const planeOf = id => PLANES.find(x => x.id === id);
+const pilotOf = id => PILOT_LEVELS.find(x => x.id === id);
+const routeOf = id => ROUTES.find(x => x.id === id);
+
+let activeFuelMult = 1, activeIncomeMult = 1, activePlanePriceMult = 1;
+let selectedPack = null;
+
+function currentCompany(){ return state.companies[state.activeCompany] || null; }
+
+function totalIncome() {
+  let inc = 0;
+  state.routes.forEach(r => inc += r.income || 0);
+  [state.airport, state.waterpark, state.hotels, state.food].forEach(a => a.forEach(b => inc += b.income || 0));
+  Object.entries(state.airportLevels).forEach(([k,v]) => {
+    const up = AIRPORT_UPGRADES.find(u => u.id === k);
+    if (up) inc += v * up.perLevelIncome;
+  });
+  if (state.donatePlaneBought) inc += 100000;
+  return Math.round(inc * activeIncomeMult);
+}
+function totalExpense() {
+  let exp = 0;
+  state.pilots.forEach(p => exp += pilotOf(p.levelId)?.salary || 0);
+  state.fleet.forEach(f => { if (f.leased) { const pl = planeOf(f.planeId); if (pl) exp += pl.leaseHourly || 0; } });
+  state.routes.forEach(r => { const pl = planeOf(r.planeId); if (pl) exp += pl.fuel * FUEL_RATE * activeFuelMult; });
+  return Math.round(exp);
+}
+
+function planeThumb(p, c) {
+  const main = c ? c.main : '#1f2937', stripe = c ? c.stripe : '#fbbf24';
+  return `<div class="thumb" style="background:${main};--stripe:${stripe}"><span>${p.emoji || '✈️'}</span></div>`;
+}
+
+function updateUI() {
+  const inc = totalIncome(), exp = totalExpense(), profit = inc - exp;
+  $('#money').textContent = money(state.money);
+  $('#income').textContent = money(inc);
+  $('#expense').textContent = money(exp);
+  $('#profit').textContent = money(profit);
+  $('#profitStat').classList.toggle('neg', profit < 0);
+  renderCompanies(); renderPlanes(); renderFleet();
+  renderPilotShop(); renderPilotList();
+  renderRouteShop(); renderRouteList();
+  renderBuild('airport', AIRPORT_ITEMS, 'airportBuild', 'airportBuilt');
+  renderUpgrades();
+  renderBuild('waterpark', WATER_ITEMS, 'waterBuild', 'waterBuilt');
+  renderBuild('hotels', HOTEL_ITEMS, 'hotelBuild', 'hotelBuilt');
+  renderBuild('food', FOOD_ITEMS, 'foodBuild', 'foodBuilt');
+  renderMissions(); renderEvents(); renderDonate();
+  save();
+}
+
+function renderCompanies() {
+  const el = $('#companiesList');
+  if (!state.companies.length) { el.innerHTML = '<p class="empty">Компаний пока нет.</p>'; return; }
+  el.innerHTML = state.companies.map((c,i) => `
+    <div class="item-row">
+      <div class="thumb-sm" style="background:${c.main};--stripe:${c.stripe}"><span>🏢</span></div>
+      <div class="info"><h4>${c.name}</h4><small>${i===state.activeCompany?'Активная':'Нажми, чтобы выбрать'}</small></div>
+      <button class="buy ${i===state.activeCompany?'green':''}" style="width:auto;padding:6px 10px;margin:0" data-select="${i}">${i===state.activeCompany?'Активна':'Выбрать'}</button>
+      <button class="buy danger" style="width:auto;padding:6px 10px;margin:0" data-delcompany="${i}">Удалить</button>
+    </div>`).join('');
+  document.querySelectorAll('#companiesList [data-select]').forEach(b => b.onclick = () => { state.activeCompany = +b.dataset.select; sfx.click(); updateUI(); });
+  document.querySelectorAll('#companiesList [data-delcompany]').forEach(b => b.onclick = () => {
+    if (state.companies.length <= 1) return alert('Нельзя удалить последнюю компанию');
+    const i = +b.dataset.delcompany;
+    state.companies.splice(i,1);
+    if (state.activeCompany >= state.companies.length) state.activeCompany = state.companies.length - 1;
+    sfx.click(); updateUI();
+  });
+}
+
+$('#createCompany').onclick = () => {
+  const name = $('#airlineName').value.trim();
+  if (!name) return alert('Введите название');
+  state.companies.push({name, main:$('#liveryMain').value, stripe:$('#liveryStripe').value});
+  state.activeCompany = state.companies.length - 1;
+  $('#airlineName').value = '';
+  sfx.buy(); updateUI();
+};
+
+function renderPlanes() {
+  $('#planesGrid').innerHTML = PLANES.map(p => {
+    if (p.donate) {
+      const owned = state.donatePlaneBought;
+      return `<div class="card">${planeThumb(p, currentCompany())}<div class="body"><h4>${p.name}</h4><p>${p.desc}</p><div class="price">${p.rubPrice} ₽</div><button class="buy gold" data-donateplane="1" ${owned?'disabled':''}>${owned?'Куплено':'Купить за 1000 ₽'}</button></div></div>`;
+    }
+    const price = Math.round(p.price * activePlanePriceMult);
+    const lease = Math.round(p.lease * activePlanePriceMult);
+    return `<div class="card">${planeThumb(p, currentCompany())}<div class="body"><h4>${p.name}</h4><p>${p.desc} · топливо ${money(p.fuel*FUEL_RATE*activeFuelMult)}/ч</p><div class="price">Купить: ${money(price)}</div><button class="buy" data-plane="${p.id}" ${state.money<price?'disabled':''}>Купить</button><div class="price" style="margin-top:6px">Лизинг: ${money(lease)} + ${money(p.leaseHourly)}/ч</div><button class="buy lease" data-lease="${p.id}" ${state.money<lease?'disabled':''}>В лизинг</button></div></div>`;
+  }).join('');
+  document.querySelectorAll('#planesGrid [data-plane]').forEach(b => b.onclick = () => buyPlane(b.dataset.plane));
+  document.querySelectorAll('#planesGrid [data-lease]').forEach(b => b.onclick = () => leasePlane(b.dataset.lease));
+  document.querySelectorAll('#planesGrid [data-donateplane]').forEach(b => b.onclick = () => buyDonatePlane());
+}
+
+function buyPlane(id){ const p = planeOf(id); if(!p) return; const price = Math.round(p.price*activePlanePriceMult); if(state.money<price) return alert('Мало денег'); state.money -= price; state.fleet.push({planeId:id, leased:false, boughtAt:Date.now()}); sfx.buy(); updateUI(); }
+function leasePlane(id){ const p = planeOf(id); if(!p) return; const lease = Math.round(p.lease*activePlanePriceMult); if(state.money<lease) return alert('Мало денег на взнос'); state.money -= lease; state.fleet.push({planeId:id, leased:true, monthly:p.leaseHourly, boughtAt:Date.now()}); sfx.buy(); updateUI(); }
+
+function buyDonatePlane() {
+  if (state.donatePlaneBought) return alert('Уже куплено');
+  if (confirm('Оплата 1000 ₽ прошла? Нажми OK, чтобы получить Zevs-X Elite.')) {
+    state.donatePlaneBought = true;
+    sfx.buy();
+    updateUI();
+  }
+}
+
+function renderFleet() {
+  const el = $('#fleetList');
+  if (!state.fleet.length) { el.innerHTML = '<p class="empty">Флот пуст.</p>'; return; }
+  el.innerHTML = state.fleet.map((f,i) => {
+    const p = planeOf(f.planeId); if(!p) return '';
+    const c = currentCompany(); const main = c?c.main:'#1f2937', stripe = c?c.stripe:'#fbbf24';
+    const leaseTag = f.leased ? `<span class="tag lease">лизинг ${money(f.monthly)}/ч</span>` : `<span class="tag">собственный</span>`;
+    return `<div class="item-row"><div class="thumb-sm" style="background:${main};--stripe:${stripe}"><span>${p.emoji||'✈️'}</span></div><div class="info"><h4>${p.name} ${leaseTag}</h4><small>${p.desc} · топливо ${money(p.fuel*FUEL_RATE*activeFuelMult)}/ч</small></div>${f.leased?`<button class="buy danger" style="width:auto;padding:6px 10px;margin:0" data-return="${i}">Вернуть</button>`:`<button class="buy danger" style="width:auto;padding:6px 10px;margin:0" data-sell="${i}">Продать ${money(Math.floor(p.price*0.6))}</button>`}</div>`;
+  }).join('');
+  document.querySelectorAll('#fleetList [data-sell]').forEach(b => b.onclick = () => sellPlane(+b.dataset.sell));
+  document.querySelectorAll('#fleetList [data-return]').forEach(b => b.onclick = () => returnLease(+b.dataset.return));
+}
+function sellPlane(i){ const f = state.fleet[i]; const p = planeOf(f.planeId); if(!p) return; if(f.leased) return alert('Только вернуть'); if(state.routes.some(r=>r.planeIdx===i)) return alert('На маршруте'); state.money += Math.floor(p.price*0.6); state.fleet.splice(i,1); state.routes.forEach(r=>{if(r.planeIdx>i)r.planeIdx--;}); sfx.click(); updateUI(); }
+function returnLease(i){ const f = state.fleet[i]; if(!f.leased) return; if(state.routes.some(r=>r.planeIdx===i)) return alert('На маршруте'); state.fleet.splice(i,1); state.routes.forEach(r=>{if(r.planeIdx>i)r.planeIdx--;}); sfx.click(); updateUI(); }
+
+function renderPilotShop(){ $('#pilotShop').innerHTML = PILOT_LEVELS.map(p=>`<div class="build-card"><div class="icon">${p.icon}</div><h4>${p.name}</h4><div class="desc">${p.desc}<br>Зарплата ${money(p.salary)}/ч</div><div class="price">${p.price?money(p.price):'Бесплатно'}</div><button class="buy" data-pilot="${p.id}" ${state.money<p.price?'disabled':''}>Нанять</button></div>`).join(''); document.querySelectorAll('#pilotShop .buy').forEach(b=>b.onclick=()=>hirePilot(b.dataset.pilot)); }
+function hirePilot(id){ const p = pilotOf(id); if(!p) return; if(state.money<p.price) return alert('Мало денег'); state.money -= p.price; state.pilots.push({levelId:id, hiredAt:Date.now()}); sfx.buy(); updateUI(); }
+
+function renderPilotList(){ const el = $('#pilotList'); if(!state.pilots.length){ el.innerHTML='<p class="empty">Пилоты не наняты.</p>'; return; } el.innerHTML = state.pilots.map((p,i)=>{ const lv=pilotOf(p.levelId); if(!lv) return ''; const busy=state.routes.some(r=>r.pilotIdx===i); return `<div class="item-row"><div class="info"><h4>${lv.icon} ${lv.name}</h4><small>Зарплата ${money(lv.salary)}/ч · ${busy?'На маршруте':'Свободен'}</small></div><button class="buy danger" style="width:auto;padding:6px 10px;margin:0" data-fire="${i}">Уволить</button></div>`; }).join(''); document.querySelectorAll('#pilotList [data-fire]').forEach(b=>b.onclick=()=>firePilot(+b.dataset.fire)); }
+function firePilot(i){ if(state.routes.some(r=>r.pilotIdx===i)) return alert('На маршруте'); state.pilots.splice(i,1); state.routes.forEach(r=>{if(r.pilotIdx>i)r.pilotIdx--;}); sfx.click(); updateUI(); }
+
+function renderRouteShop(){ $('#routeShop').innerHTML = ROUTES.map(r=>`<div class="build-card"><div class="icon">${r.icon}</div><h4>${r.name}</h4><div class="desc">${r.desc}<br>База ${money(r.base)}/ч</div><div class="price">${money(r.price)}</div><button class="buy" data-route="${r.id}" ${state.money<r.price?'disabled':''}>Открыть</button></div>`).join(''); document.querySelectorAll('#routeShop .buy').forEach(b=>b.onclick=()=>openRoute(b.dataset.route)); }
+function openRoute(id){ const r=routeOf(id); if(!r) return; if(state.money<r.price) return alert('Мало денег'); if(state.routes.some(x=>x.routeId===id)) return alert('Уже открыт'); const usedPlanes=new Set(state.routes.map(x=>x.planeIdx)); const usedPilots=new Set(state.routes.map(x=>x.pilotIdx)); const planeIdx=state.fleet.findIndex((_,i)=>!usedPlanes.has(i)); const pilotIdx=state.pilots.findIndex((_,i)=>!usedPilots.has(i)); if(planeIdx<0) return alert('Нет свободного самолёта'); if(pilotIdx<0) return alert('Нет свободного пилота'); state.money -= r.price; const pl=planeOf(state.fleet[planeIdx].planeId); const lv=pilotOf(state.pilots[pilotIdx].levelId); let income=Math.round(r.base*(pl.seats/90)*lv.skill); if(state.fleet[planeIdx].leased) income=Math.round(income*1.1); state.routes.push({routeId:id, planeIdx, pilotIdx, income, planeId:pl.id}); sfx.buy(); updateUI(); }
+
+function renderRouteList(){ const el=$('#routeList'); if(!state.routes.length){ el.innerHTML='<p class="empty">Нет активных маршрутов.</p>'; return; } el.innerHTML=state.routes.map((r,i)=>{ const rt=routeOf(r.routeId); const pl=planeOf(state.fleet[r.planeIdx]?.planeId); const lv=pilotOf(state.pilots[r.pilotIdx]?.levelId); if(!rt||!pl||!lv) return ''; return `<div class="item-row"><div class="info"><h4>${rt.icon} ${rt.name}</h4><small>${pl.name} · пилот ${lv.name} · доход ${money(r.income)}/ч · топливо ${money(pl.fuel*FUEL_RATE*activeFuelMult)}/ч</small></div><button class="buy danger" style="width:auto;padding:6px 10px;margin:0" data-closeroute="${i}">Снять</button></div>`; }).join(''); document.querySelectorAll('#routeList [data-closeroute]').forEach(b=>b.onclick=()=>closeRoute(+b.dataset.closeroute)); }
+function closeRoute(i){ state.routes.splice(i,1); sfx.click(); updateUI(); }
+
+function renderBuild(stateKey, items, buildId, builtId) {
+  const buildEl = document.getElementById(buildId);
+  buildEl.innerHTML = items.map(it => `<div class="build-card"><div class="icon">${it.icon}</div><h4>${it.name}</h4><div class="desc">${it.desc}</div><div class="price">${money(it.price)}</div><button class="buy" data-item="${it.id}" ${state.money<it.price?'disabled':''}>Построить +${money(it.income)}/ч</button></div>`).join('');
+  buildEl.querySelectorAll('.buy').forEach(b => b.onclick = () => buildItem(stateKey, items, b.dataset.item));
+  const builtEl = document.getElementById(builtId);
+  if (!state[stateKey].length) { builtEl.innerHTML = '<p class="empty">Пока пусто.</p>'; return; }
+  builtEl.innerHTML = state[stateKey].map((b,i) => { const it = items.find(x => x.id === b.itemId); if(!it) return ''; return `<div class="built-item"><div>${it.icon} ${it.name} <span class="income">+${money(it.income)}/ч</span></div><button class="buy danger" style="width:auto;padding:5px 9px;margin:0" data-remove="${i}">Снести</button></div>`; }).join('');
+  builtEl.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => removeBuild(stateKey, items, +b.dataset.remove));
+}
+function buildItem(stateKey, items, itemId){ const it = items.find(x => x.id === itemId); if(!it) return; if(state.money<it.price) return alert('Мало денег'); state.money -= it.price; state[stateKey].push({itemId, income:it.income, builtAt:Date.now()}); sfx.buy(); updateUI(); }
+function removeBuild(stateKey, items, i){ const b = state[stateKey][i]; const it = items.find(x => x.id === b.itemId); if(!it) return; state.money += Math.floor(it.price*0.5); state[stateKey].splice(i,1); sfx.click(); updateUI(); }
+
+function renderUpgrades(){
+  const el = $('#airportUpgrades'); if(!el) return;
+  el.innerHTML = AIRPORT_UPGRADES.map(u => {
+    const lvl = state.airportLevels[u.id] || 0;
+    const cost = u.basePrice * (lvl + 1);
+    return `<div class="build-card"><div class="icon">⬆️</div><h4>${u.name}</h4><div class="desc">Уровень ${lvl}/${u.max}<br>+${money(u.perLevelIncome)}/ч за уровень</div><div class="price">${lvl>=u.max?'МАКС':money(cost)}</div><button class="buy" data-upg="${u.id}" ${lvl>=u.max||state.money<cost?'disabled':''}>Улучшить</button></div>`;
+  }).join('');
+  document.querySelectorAll('#airportUpgrades [data-upg]').forEach(b => b.onclick = () => {
+    const id = b.dataset.upg, u = AIRPORT_UPGRADES.find(x => x.id === id);
+    const lvl = state.airportLevels[id] || 0; const cost = u.basePrice * (lvl + 1);
+    if(state.money < cost) return alert('Мало денег');
+    state.money -= cost; state.airportLevels[id] = lvl + 1; sfx.buy(); updateUI();
+  });
+}
+
+const MISSION_TEMPLATES = [
+  {id:'m1',title:'Первые $100 000',desc:'Накопи $100 000',reward:5000,check:()=>state.money>=100000},
+  {id:'m2',title:'Флот из 5 самолётов',desc:'Купи 5 самолётов',reward:8000,check:()=>state.fleet.length>=5},
+  {id:'m3',title:'10 маршрутов',desc:'Открой 10 маршрутов',reward:15000,check:()=>state.routes.length>=10},
+  {id:'m4',title:'Аквапарк',desc:'Построй 3 объекта аквапарка',reward:6000,check:()=>state.waterpark.length>=3},
+  {id:'m5',title:'Отельный магнат',desc:'Построй 3 отеля',reward:10000,check:()=>state.hotels.length>=3},
+  {id:'m6',title:'Фастфуд-сеть',desc:'Построй 4 ресторана',reward:8000,check:()=>state.food.length>=4},
+  {id:'m7',title:'Аэропорт-гигант',desc:'Улучши терминал до 3 уровня',reward:12000,check:()=>(state.airportLevels.terminal||0)>=3},
+  {id:'m8',title:'Миллионер',desc:'Накопи $1 000 000',reward:50000,check:()=>state.money>=1000000},
+  {id:'m9',title:'10 пилотов',desc:'Найми 10 пилотов',reward:10000,check:()=>state.pilots.length>=10},
+  {id:'m10',title:'20 самолётов',desc:'Купи 20 самолётов',reward:40000,check:()=>state.fleet.length>=20}
+];
+function initMissions(){ if(!state.missions.length){ state.missions = MISSION_TEMPLATES.map(m => ({id:m.id, title:m.title, desc:m.desc, reward:m.reward})); } }
+function renderMissions(){
+  initMissions();
+  const el = $('#missionsList');
+  const doneIds = new Set(state.missionsDone);
+  const active = state.missions.filter(m => !doneIds.has(m.id));
+  const done = state.missions.filter(m => doneIds.has(m.id));
+  el.innerHTML = active.length ? active.map(m => {
+    const tpl = MISSION_TEMPLATES.find(x => x.id === m.id);
+    const isDone = tpl && tpl.check();
+    return `<div class="mission ${isDone?'done':''}"><div><div class="m-title">${m.title}</div><div class="m-desc">${m.desc}</div></div><div style="text-align:right"><div class="m-reward">${money(m.reward)}</div><button class="buy ${isDone?'green':''}" style="width:auto;padding:5px 10px;margin:0" data-claim="${m.id}" ${isDone?'':'disabled'}>${isDone?'Забрать':'В процессе'}</button></div></div>`;
+  }).join('') : '<p class="empty">Все миссии выполнены!</p>';
+  document.querySelectorAll('#missionsList [data-claim]').forEach(b => b.onclick = () => { const m = state.missions.find(x => x.id === b.dataset.claim); if(!m) return; state.money += m.reward; state.missionsDone.push(m.id); sfx.buy(); updateUI(); });
+  $('#missionsDone').innerHTML = done.length ? done.map(m => `<div class="mission done"><div class="m-title">✅ ${m.title}</div><div class="m-reward">+${money(m.reward)}</div></div>`).join('') : '<p class="empty">Пока пусто.</p>';
+}
+
+function renderEvents(){ const el = $('#eventBox'); if(!state.events.length){ el.innerHTML = ''; return; } el.innerHTML = state.events.map(e => `<div class="event">⚡ <b>${e.t}</b> — ${e.d}</div>`).join(''); }
+function triggerEvent(){
+  const ev = EVENT_POOL[Math.floor(Math.random()*EVENT_POOL.length)]; sfx.event();
+  if(ev.type==='fuel'){ activeFuelMult=ev.mult; state.events.push({t:ev.t,d:ev.d,until:Date.now()+ev.dur*1000}); }
+  else if(ev.type==='income'){ activeIncomeMult=ev.mult; state.events.push({t:ev.t,d:ev.d,until:Date.now()+ev.dur*1000}); }
+  else if(ev.type==='planePrice'){ activePlanePriceMult=ev.mult; state.events.push({t:ev.t,d:ev.d,until:Date.now()+ev.dur*1000}); }
+  else if(ev.type==='money'){ state.money+=ev.delta; state.events.push({t:ev.t,d:ev.d,until:Date.now()+5000}); }
+  updateUI();
+}
+setInterval(() => {
+  const now = Date.now();
+  state.events = state.events.filter(e => { if(e.until && e.until < now) return false; return true; });
+  if(!state.events.some(e => e.t.includes('топливо'))) activeFuelMult = 1;
+  if(!state.events.some(e => e.t.includes('бум') || e.t.includes('Задержка'))) activeIncomeMult = 1;
+  if(!state.events.some(e => e.t.includes('Скидка'))) activePlanePriceMult = 1;
+  renderEvents();
+}, 2000);
+setInterval(() => { if(Math.random() < 0.12) triggerEvent(); }, 15000);
+
+// ===== ДОНАТ =====
+function renderDonate(){
+  const note = $('#donateNote'), box = $('#donateButtons');
+  note.textContent = DONATE_CONFIG.note;
+  box.innerHTML = DONATE_PACKS.map(p => `
+    <button class="donate-btn" data-pack="${p.usd}" data-rub="${p.rub}">
+      <span>${p.usd.toLocaleString('en-US')} $</span>
+      <span class="amt">${p.rub} ₽</span>
+    </button>
+  `).join('');
+  document.querySelectorAll('#donateButtons [data-pack]').forEach(b => b.onclick = () => {
+    selectedPack = { usd: +b.dataset.pack, rub: +b.dataset.rub };
+    alert(`Переведи ${selectedPack.rub} ₽ на номер ${DONATE_CONFIG.phone} (СБП/Сбер). После перевода введи ник и нажми «Я оплатил».`);
+    sfx.click();
+  });
+}
+
+$('#claimDonate').onclick = () => {
+  if (!selectedPack) return alert('Сначала выбери пакет');
+  const nick = $('#buyerNick').value.trim();
+  if (!nick) return alert('Введи ник/имя');
+  state.donateRequests.push({ nick, usd: selectedPack.usd, rub: selectedPack.rub, date: new Date().toLocaleString(), status: 'pending' });
+  $('#donateStatus').textContent = `Заявка отправлена: ${nick} — ${selectedPack.usd} $ за ${selectedPack.rub} ₽. Ждём подтверждения.`;
+  selectedPack = null;
+  sfx.buy(); updateUI();
+};
+
+// ===== АДМИНКА =====
+$('#adminToggle').onclick = () => {
+  const code = prompt('Введи админ-код');
+  if (code !== ADMIN_CODE) return alert('Неверный код');
+  const panel = $('#adminPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  renderAdmin();
+};
+
+function renderAdmin() {
+  const el = $('#adminList');
+  if (!state.donateRequests.length) { el.innerHTML = '<p class="empty">Заявок нет.</p>'; return; }
+  el.innerHTML = `<table class="admin-table"><tr><th>Ник</th><th>$</th><th>₽</th><th>Дата</th><th>Статус</th><th></th></tr>` +
+    state.donateRequests.map((r,i) => `<tr>
+      <td>${r.nick}</td>
+      <td>${r.usd}</td>
+      <td>${r.rub}</td>
+      <td>${r.date}</td>
+      <td>${r.status === 'pending' ? 'Ожидает' : 'Подтверждено'}</td>
+      <td>${r.status === 'pending' ? `<button class="buy green" style="width:auto;padding:4px 8px;margin:0" data-confirm="${i}">Подтвердить</button>` : '✅'}</td>
+    </tr>`).join('') +
+    `</table>`;
+  document.querySelectorAll('#adminList [data-confirm]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.confirm;
+    const r = state.donateRequests[i];
+    if (!r || r.status !== 'pending') return;
+    r.status = 'confirmed';
+    state.money += r.usd;
+    sfx.buy();
+    updateUI();
+    renderAdmin();
+  });
+}
+
+document.querySelectorAll('nav button').forEach(btn => { btn.onclick = () => { document.querySelectorAll('nav button').forEach(b => b.classList.remove('active')); document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.panel).classList.add('active'); sfx.click(); }; });
+
+function applyTheme(){ document.body.classList.toggle('light', state.lightTheme); }
+$('#themeToggle').onclick = () => { state.lightTheme = !state.lightTheme; applyTheme(); save(); sfx.click(); };
+
+const TUT = [
+  {t:'Добро пожаловать в Zevs!',x:'Ты — владелец авиакомпании. Создай компанию: введи название и выбери цвета ливреи.'},
+  {t:'Купи самолёт',x:'Зайди в «Самолёты». Для старта подойдёт Cessna за $12 000 или лизинг.'},
+  {t:'Найми пилота',x:'Во вкладке «Пилоты» найми стажёра — он бесплатный.'},
+  {t:'Открой маршрут',x:'В «Маршрутах» открой направление. Самолёт и пилот назначатся автоматически.'},
+  {t:'Донат',x:'В «Донате» — пакеты игровых $ за рубли. Оплата переводом на номер, затем введи ник и жми «Я оплатил».'}
+];
+let tutIdx = 0;
+function showTut(){ if(state.tutorialDone) return; $('#tutorialBg').classList.add('show'); renderTut(); }
+function renderTut(){ const s = TUT[tutIdx]; $('#tutTitle').textContent = s.t; $('#tutText').textContent = s.x; $('#tutNext').textContent = tutIdx === TUT.length-1 ? 'Начать!' : 'Далее'; }
+$('#tutNext').onclick = () => { sfx.click(); if(tutIdx < TUT.length-1){ tutIdx++; renderTut(); } else { state.tutorialDone = true; $('#tutorialBg').classList.remove('show'); save(); } };
+$('#tutSkip').onclick = () => { state.tutorialDone = true; $('#tutorialBg').classList.remove('show'); save(); };
+
+setInterval(() => {
+  state.playTime++;
+  const profit = totalIncome() - totalExpense();
+  if(profit !== 0){ state.money += Math.round(profit/60); if(profit>0 && Math.random()<0.05) sfx.coin(); }
+  updateUI();
+}, 1000);
+
+load(); applyTheme(); updateUI(); showTut();
+</script>
+</body>
+</html>
